@@ -11,6 +11,9 @@ export interface ItemPedido {
 export interface Pedido {
   id: number;
   usuario_id: number;
+  nombre_cliente?: string;
+  apellido_cliente?: string;
+  email_cliente?: string;
   total: number;
   estado: EstadoPedido;
   creado_en: string;

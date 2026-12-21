@@ -49,6 +49,7 @@ describe('AuthService', () => {
     expect(auth.puedeVer('roles')).toBe(false);
     expect(auth.esAdministrador()).toBe(false);
     expect(auth.puedeVerRuta('/inicio')).toBe(false);
+    expect(auth.puedeVerRuta('/pedidos')).toBe(false);
     expect(auth.puedeVerRuta('/roles/1/editar')).toBe(false);
     expect(auth.puedeVerRuta('/productos/1/ver')).toBe(false);
     expect(auth.rutaInicial()).toBe('/sin-acceso');
@@ -72,6 +73,7 @@ describe('AuthService', () => {
     expect(auth.puedeVer('roles')).toBe(true);
     expect(auth.esAdministrador()).toBe(true);
     expect(auth.puedeVerRuta('/inicio')).toBe(true);
+    expect(auth.puedeVerRuta('/pedidos')).toBe(true);
     expect(auth.rutaInicial()).toBe('/inicio');
   });
 });

@@ -17,6 +17,10 @@ export class PedidosApi {
     return this.http.get<Pedido[]>(`${this.url}/mios`);
   }
 
+  todos(): Observable<Pedido[]> {
+    return this.http.get<Pedido[]>(`${this.url}/todos`);
+  }
+
   obtenerMio(id: number): Observable<Pedido> {
     return this.http.get<Pedido>(`${this.url}/mios/${id}`);
   }

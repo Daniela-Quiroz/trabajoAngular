@@ -7,13 +7,14 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.security import requiere_pantalla
+from app.core.security import exigir_administrador, requiere_pantalla
 from app.schemas.pedido import PedidoIn
 
 router = APIRouter(prefix="/api/pedidos", tags=["Pedidos"])
 
 DbSession = Annotated[Session, Depends(get_db)]
 Cliente = Annotated[dict, Depends(requiere_pantalla("tienda"))]
+Administrador = Annotated[dict, Depends(exigir_administrador())]
 
 
 def obtener_pedido(pedido_id: int, db: Session) -> dict | None:
@@ -37,6 +38,28 @@ def obtener_pedido(pedido_id: int, db: Session) -> dict | None:
     ).mappings().all()
 
     return {**cabecera, "items": [dict(item) for item in items]}
+
+
+def agregar_detalles(cabeceras, db: Session) -> list[dict]:
+    if not cabeceras:
+        return []
+
+    ids = [cabecera["id"] for cabecera in cabeceras]
+    detalles = db.execute(
+        text(
+            "SELECT pedido_id, producto_id, nombre_producto, precio_unitario, cantidad, subtotal "
+            "FROM detalle_pedido WHERE pedido_id = ANY(:ids) ORDER BY id"
+        ),
+        {"ids": ids},
+    ).mappings().all()
+
+    items_por_pedido: dict[int, list[dict]] = {pedido_id: [] for pedido_id in ids}
+    for detalle in detalles:
+        item = dict(detalle)
+        pedido_id = item.pop("pedido_id")
+        items_por_pedido[pedido_id].append(item)
+
+    return [{**cabecera, "items": items_por_pedido[cabecera["id"]]} for cabecera in cabeceras]
 
 
 @router.post("", status_code=201)
@@ -135,25 +158,21 @@ def mis_pedidos(usuario: Cliente, db: DbSession):
         {"usuario_id": usuario["id"]},
     ).mappings().all()
 
-    if not cabeceras:
-        return []
+    return agregar_detalles(cabeceras, db)
 
-    ids = [c["id"] for c in cabeceras]
-    detalles = db.execute(
+
+@router.get("/todos")
+def todos_pedidos(_: Administrador, db: DbSession):
+    cabeceras = db.execute(
         text(
-            "SELECT pedido_id, producto_id, nombre_producto, precio_unitario, cantidad, subtotal "
-            "FROM detalle_pedido WHERE pedido_id = ANY(:ids) ORDER BY id"
-        ),
-        {"ids": ids},
+            "SELECT p.id, p.usuario_id, p.total, p.estado, p.creado_en, "
+            "u.nombre AS nombre_cliente, u.apellido AS apellido_cliente, u.email AS email_cliente "
+            "FROM pedidos p JOIN usuarios u ON u.id = p.usuario_id "
+            "ORDER BY p.creado_en DESC, p.id DESC"
+        )
     ).mappings().all()
 
-    items_por_pedido: dict[int, list[dict]] = {pid: [] for pid in ids}
-    for detalle in detalles:
-        item = dict(detalle)
-        pedido_id = item.pop("pedido_id")
-        items_por_pedido[pedido_id].append(item)
-
-    return [{**c, "items": items_por_pedido[c["id"]]} for c in cabeceras]
+    return agregar_detalles(cabeceras, db)
 
 
 @router.get("/mios/{pedido_id}")

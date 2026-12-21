@@ -2,9 +2,15 @@
   <div class="pedidos-card">
     <header class="pedidos-header">
       <div class="pedidos-heading">
-        <span class="pedidos-kicker">Tu actividad</span>
-        <h2 id="pedidos-titulo">Mis pedidos</h2>
-        <p>Consulta tus compras y revisa lo que tienes pendiente.</p>
+        <span class="pedidos-kicker">{{ vistaGlobal ? 'Panel de administración' : 'Tu actividad' }}</span>
+        <h2 id="pedidos-titulo">{{ vistaGlobal ? 'Todos los pedidos' : 'Mis pedidos' }}</h2>
+        <p>
+          {{
+            vistaGlobal
+              ? 'Consulta los pedidos realizados por todos los usuarios.'
+              : 'Consulta tus compras y revisa lo que tienes pendiente.'
+          }}
+        </p>
       </div>
       <div class="pedidos-header-actions">
         <span class="pedidos-count">
@@ -26,7 +32,7 @@
       </div>
     </header>
 
-    @if (!carrito.vacio()) {
+    @if (!vistaGlobal && !carrito.vacio()) {
       <section class="pedido-carrito" aria-labelledby="pedido-carrito-titulo">
         <div class="pedido-carrito-heading">
           <span class="pedido-carrito-icon" aria-hidden="true">
@@ -95,7 +101,11 @@
     }
 
     @if (!pedidos.isLoading() && !pedidos.error() && pedidos.value().length > 0) {
-      <section class="pedidos-metrics" aria-label="Resumen de pedidos confirmados">
+      <section
+        class="pedidos-metrics"
+        [class.pedidos-metrics-global]="vistaGlobal"
+        aria-label="Resumen de pedidos confirmados"
+      >
         <article class="pedido-metric">
           <span class="pedido-metric-icon pedido-metric-blue" aria-hidden="true">
             <svg viewBox="0 0 24 24">
@@ -110,7 +120,7 @@
             </svg>
           </span>
           <div>
-            <span>Total gastado</span>
+            <span>{{ vistaGlobal ? 'Total de ventas' : 'Total gastado' }}</span>
             <strong>{{ totalGastado() | currency: 'USD' }}</strong>
           </div>
         </article>
@@ -139,6 +149,28 @@
             <strong>{{ pedidosEntregados() }}</strong>
           </div>
         </article>
+
+        @if (vistaGlobal) {
+          <article class="pedido-metric pedido-metric-top-product">
+            <span class="pedido-metric-icon pedido-metric-pink" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M8 4h8v4a4 4 0 0 1-8 0V4Zm0 2H5v2a4 4 0 0 0 4 4m7-6h3v2a4 4 0 0 1-4 4m-3 0v4m-4 0h8m-9 3h10"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path>
+              </svg>
+            </span>
+            <div>
+              <span>Producto más vendido</span>
+              <strong>{{ productoMasVendido()?.nombre ?? 'Sin ventas' }}</strong>
+              <small>{{ productoMasVendido()?.cantidad ?? 0 }} unidades vendidas</small>
+            </div>
+          </article>
+        }
       </section>
     }
 
@@ -146,7 +178,7 @@
       <div class="pedidos-history-heading">
         <div>
           <h3 id="pedidos-history-titulo">Compras confirmadas</h3>
-          <p>Tu historial de pedidos realizados.</p>
+          <p>{{ vistaGlobal ? 'Historial de compras de todos los usuarios.' : 'Tu historial de pedidos realizados.' }}</p>
         </div>
         @if (pedidos.value().length > 0) {
           <span>{{ pedidos.value().length }} en total</span>
@@ -177,17 +209,29 @@
               ></path>
             </svg>
           </span>
-          <h4>{{ carrito.vacio() ? 'Aún no tienes pedidos' : 'Aún no confirmas tu compra' }}</h4>
+          <h4>
+            {{
+              vistaGlobal
+                ? 'Aún no hay pedidos registrados'
+                : carrito.vacio()
+                  ? 'Aún no tienes pedidos'
+                  : 'Aún no confirmas tu compra'
+            }}
+          </h4>
           <p>
             {{
-              carrito.vacio()
-                ? 'Cuando completes una compra, aparecerá aquí.'
-                : 'Tu carrito aparece arriba. Confirma la compra para crear tu primer pedido.'
+              vistaGlobal
+                ? 'Cuando un usuario complete una compra, aparecerá aquí.'
+                : carrito.vacio()
+                  ? 'Cuando completes una compra, aparecerá aquí.'
+                  : 'Tu carrito aparece arriba. Confirma la compra para crear tu primer pedido.'
             }}
           </p>
-          <a [routerLink]="carrito.vacio() ? '/tienda' : '/carrito'">
-            {{ carrito.vacio() ? 'Explorar tienda' : 'Ir al carrito' }}
-          </a>
+          @if (!vistaGlobal) {
+            <a [routerLink]="carrito.vacio() ? '/tienda' : '/carrito'">
+              {{ carrito.vacio() ? 'Explorar tienda' : 'Ir al carrito' }}
+            </a>
+          }
         </div>
       } @else {
         <div class="pedidos-list">
@@ -215,6 +259,11 @@
                 <span class="pedido-identity">
                   <strong>Pedido #{{ p.id }}</strong>
                   <span>{{ p.creado_en | date: 'dd/MM/yyyy HH:mm' }} · {{ unidades(p) }} unidad(es)</span>
+                  @if (vistaGlobal) {
+                    <span>
+                      {{ p.nombre_cliente }} {{ p.apellido_cliente }} · {{ p.email_cliente }}
+                    </span>
+                  }
                 </span>
 
                 <span class="pedido-status pedido-status-{{ p.estado }}">

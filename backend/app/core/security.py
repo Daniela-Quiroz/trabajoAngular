@@ -118,7 +118,7 @@ def exigir_administrador():
         ).scalar_one_or_none()
 
         if rol != "admin":
-            raise HTTPException(status.HTTP_403_FORBIDDEN, "Solo el administrador puede modificar productos")
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "Solo el administrador puede realizar esta acción")
 
         return usuario
 

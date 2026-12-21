@@ -51,6 +51,7 @@ export const routes: Routes = [
       { path: 'carrito', component: Carrito, canActivate: [pantallaGuard], data: { titulo: 'Carrito', pantalla: 'tienda' } },
       { path: 'mis_pedidos/:id/comprobante', component: Comprobante, canActivate: [pantallaGuard], data: { titulo: 'Comprobante de compra', pantalla: 'tienda' } },
       { path: 'mis_pedidos', component: Pedidos, canActivate: [pantallaGuard], data: { titulo: 'Mis Pedidos ', pantalla: 'tienda' } },
+      { path: 'pedidos', component: Pedidos, canActivate: [pantallaGuard], data: { titulo: 'Todos los pedidos', pantalla: 'tienda', soloAdmin: true, todos: true } },
     ],
   },
 ];

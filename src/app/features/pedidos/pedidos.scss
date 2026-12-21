@@ -268,6 +268,10 @@
   gap: 0.75rem;
 }
 
+.pedidos-metrics-global {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 .pedido-metric {
   display: flex;
   align-items: center;
@@ -307,8 +311,14 @@
   color: #38835b;
 }
 
+.pedido-metric-pink {
+  background: #fff0f6;
+  color: #c026d3;
+}
+
 .pedido-metric > div {
   display: grid;
+  min-width: 0;
   gap: 0.1rem;
 }
 
@@ -318,8 +328,20 @@
 }
 
 .pedido-metric > div strong {
+  overflow: hidden;
   color: #493253;
   font-size: 0.98rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pedido-metric-top-product > div strong {
+  font-size: 0.85rem;
+}
+
+.pedido-metric > div small {
+  color: #81728b;
+  font-size: 0.65rem;
 }
 
 .pedidos-history {
@@ -643,6 +665,10 @@ html.tema-oscuro .pedidos-empty p {
   color: #c0b5cd;
 }
 
+html.tema-oscuro .pedido-metric > div small {
+  color: #c0b5cd;
+}
+
 html.tema-oscuro .pedido-carrito {
   border-color: #51425f;
   background: linear-gradient(115deg, #2b2337, #332334);
@@ -686,6 +712,10 @@ html.tema-oscuro .pedidos-empty {
   }
 
   .pedidos-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .pedidos-metrics-global {
     grid-template-columns: 1fr;
   }
 

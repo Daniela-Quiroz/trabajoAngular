@@ -8,6 +8,7 @@ const OPCIONES_MENU: readonly MenuItem[] = [
   { etiqueta: 'Inicio', ruta: '/inicio', pantalla: '', icono: 'inicio' },
   { etiqueta: 'Tienda', ruta: '/tienda', pantalla: 'tienda', icono: 'tienda' },
   { etiqueta: 'Mis pedidos', ruta: '/mis_pedidos', pantalla: 'tienda', icono: 'pedidos' },
+  { etiqueta: 'Todos los pedidos', ruta: '/pedidos', pantalla: 'tienda', icono: 'pedidos' },
   { etiqueta: 'Productos', ruta: '/productos', pantalla: 'productos', icono: 'productos' },
   { etiqueta: 'Usuarios', ruta: '/usuarios', pantalla: 'usuarios', icono: 'usuarios' },
   { etiqueta: 'Roles', ruta: '/roles', pantalla: 'roles', icono: 'roles' },
@@ -25,9 +26,11 @@ export class Sidebar {
 
   readonly opciones = computed(() =>
     OPCIONES_MENU.filter((opcion) =>
-      opcion.ruta === '/inicio'
+      opcion.ruta === '/inicio' || opcion.ruta === '/pedidos'
         ? this.auth.esAdministrador()
-        : this.auth.puedeVer(opcion.pantalla),
+        : opcion.ruta === '/mis_pedidos'
+          ? !this.auth.esAdministrador() && this.auth.puedeVer(opcion.pantalla)
+          : this.auth.puedeVer(opcion.pantalla),
     ),
   );
 }

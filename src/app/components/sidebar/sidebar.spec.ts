@@ -60,8 +60,14 @@ describe('Sidebar', () => {
     const links = Array.from(
       adminFixture.nativeElement.querySelectorAll('ul a'),
     ) as HTMLAnchorElement[];
-    expect(links.map((link) => link.textContent?.trim())).toEqual(['Inicio']);
-    expect(links[0].getAttribute('href')).toBe('/inicio');
+    expect(links.map((link) => link.textContent?.trim())).toEqual([
+      'Inicio',
+      'Todos los pedidos',
+    ]);
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/inicio',
+      '/pedidos',
+    ]);
     adminFixture.destroy();
   });
 
@@ -82,6 +88,16 @@ describe('Sidebar', () => {
       '/mis_pedidos',
     ]);
     expect(storeFixture.nativeElement.querySelector('a[href="/carrito"]')).toBeNull();
+    storeFixture.destroy();
+  });
+
+  it('does not show the global orders link to non-administrators', () => {
+    permisos = new Set(['tienda']);
+    const storeFixture = TestBed.createComponent(Sidebar);
+    storeFixture.detectChanges();
+
+    expect(storeFixture.nativeElement.querySelector('a[href="/pedidos"]')).toBeNull();
+    expect(storeFixture.nativeElement.querySelector('a[href="/mis_pedidos"]')).not.toBeNull();
     storeFixture.destroy();
   });
 });

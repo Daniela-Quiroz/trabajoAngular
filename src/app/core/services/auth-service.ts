@@ -80,6 +80,10 @@ export class AuthService {
       return this.esAdministrador();
     }
 
+    if (segmento === 'pedidos') {
+      return this.esAdministrador();
+    }
+
     const pantalla =
       segmento === 'carrito' || segmento === 'mis-pedidos' || segmento === 'mis_pedidos'
         ? 'tienda'
