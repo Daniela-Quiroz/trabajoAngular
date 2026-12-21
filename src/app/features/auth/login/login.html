@@ -1,0 +1,101 @@
+<main class="auth-screen">
+  <span class="auth-orbit auth-orbit--one" aria-hidden="true"></span>
+  <span class="auth-orbit auth-orbit--two" aria-hidden="true"></span>
+
+  <div class="auth-shell">
+    <div class="auth-shell__blob" aria-hidden="true"></div>
+    <section class="auth-card" aria-labelledby="login-title">
+      <div class="auth-avatar" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" fill="currentColor" />
+          <path d="M4.5 20a7.5 7.5 0 0 1 15 0" fill="currentColor" />
+        </svg>
+      </div>
+
+      <h1 id="login-title" class="auth-title">Iniciar sesión</h1>
+
+      @if (error()) {
+        <div class="auth-alert" role="alert">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 8v4m0 4h.01M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3l-7.5-13.1a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>{{ error() }}</span>
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="iniciarSesion()" class="auth-form">
+        <div class="auth-field-group">
+          <label for="email" class="auth-sr-only">Correo electrónico</label>
+          <div class="auth-input-row" [class.auth-input-row--invalid]="invalido('email')">
+            <span class="auth-input-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20a7.5 7.5 0 0 1 15 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </span>
+            <input id="email" class="auth-input" type="email" formControlName="email" autocomplete="email" placeholder="Correo electrónico"
+              [attr.aria-invalid]="invalido('email')"
+              [attr.aria-describedby]="invalido('email') ? 'email-error' : null">
+          </div>
+          @if (invalido('email')) {
+            <p id="email-error" class="auth-field-error">Ingresa un correo electrónico válido.</p>
+          }
+        </div>
+
+        <div class="auth-field-group">
+          <label for="password" class="auth-sr-only">Contraseña</label>
+          <div class="auth-input-row" [class.auth-input-row--invalid]="invalido('password')">
+            <span class="auth-input-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.8" />
+                <path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </span>
+            <input id="password" class="auth-input" formControlName="password" autocomplete="current-password" placeholder="Contraseña"
+              [type]="mostrarPassword() ? 'text' : 'password'"
+              [attr.aria-invalid]="invalido('password')"
+              [attr.aria-describedby]="invalido('password') ? 'password-error' : null">
+            <button type="button" class="auth-input-toggle" (click)="mostrarPassword.set(!mostrarPassword())"
+              [attr.aria-label]="mostrarPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+              @if (mostrarPassword()) {
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A9.8 9.8 0 0 1 12 5c5 0 9 4.5 10 7a11 11 0 0 1-2.4 3.5M6.6 6.6C4.4 8 2.8 10.2 2 12c1 2.5 5 7 10 7 1.6 0 3.1-.4 4.4-1.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              } @else {
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M2 12c1-2.5 5-7 10-7s9 4.5 10 7c-1 2.5-5 7-10 7S3 14.5 2 12Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8" />
+                </svg>
+              }
+            </button>
+          </div>
+          @if (invalido('password')) {
+            <p id="password-error" class="auth-field-error">Ingresa tu contraseña.</p>
+          }
+        </div>
+
+        <div class="auth-options" aria-label="Opciones de inicio de sesión">
+          <span class="auth-remember"><span class="auth-checkbox" aria-hidden="true"></span>Recuérdame</span>
+          <span class="auth-forgot">¿Olvidaste tu contraseña?</span>
+        </div>
+
+        <div class="auth-action-row">
+          <button type="submit" class="auth-submit" [disabled]="enviando()">
+            @if (enviando()) {
+              <svg class="auth-spinner" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" opacity=".3" />
+                <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+              </svg>
+              Verificando...
+            } @else {
+              Iniciar sesión
+            }
+          </button>
+          <p class="auth-account-prompt">
+            ¿No tienes cuenta?
+            <a [routerLink]="rutaRegistro">Regístrate</a>
+          </p>
+        </div>
+      </form>
+    </section>
+  </div>
+</main>

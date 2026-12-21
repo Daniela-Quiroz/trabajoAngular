@@ -1,0 +1,112 @@
+<header class="navbar-panel">
+  <div class="navbar-leading">
+    <button
+      type="button"
+      class="navbar-icon-button"
+      aria-label="Abrir o contraer menú"
+      title="Abrir o contraer menú"
+      (click)="menu.toggle()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M4 7h16M4 12h16M4 17h16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        ></path>
+      </svg>
+    </button>
+
+    <div class="navbar-heading">
+      <ol class="navbar-breadcrumb" aria-label="Ruta de navegación">
+        <li>Administración</li>
+        <li aria-current="page">{{ titulo() }}</li>
+      </ol>
+      <h1>{{ titulo() }}</h1>
+    </div>
+  </div>
+
+  <div class="navbar-actions">
+    <button
+      type="button"
+      class="navbar-theme-toggle"
+      [attr.aria-label]="tema.modoOscuro() ? 'Activar modo claro' : 'Activar modo oscuro'"
+      [attr.aria-pressed]="tema.modoOscuro()"
+      [title]="tema.modoOscuro() ? 'Modo claro' : 'Modo oscuro'"
+      (click)="tema.alternar()"
+    >
+      @if (tema.modoOscuro()) {
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
+          <path
+            d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          ></path>
+        </svg>
+      } @else {
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M20 15.2A8.5 8.5 0 0 1 8.8 4a8.5 8.5 0 1 0 11.2 11.2Z"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+        </svg>
+      }
+    </button>
+
+    <div class="navbar-account">
+      <button
+        type="button"
+        class="navbar-role"
+        aria-label="Abrir menú de cuenta"
+        [attr.aria-expanded]="menuOpen()"
+        (click)="toggleMenu()"
+      >
+        <span class="navbar-avatar" aria-hidden="true">{{ nombreCompleto().charAt(0).toUpperCase() }}</span>
+        <span class="navbar-role-copy">
+          <span class="navbar-user-name">{{ nombreCompleto() }}</span>
+          <span class="navbar-user-role">{{ nombreRol() }}</span>
+        </span>
+        <svg class="navbar-chevron" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="m7 9.5 5 5 5-5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+        </svg>
+      </button>
+
+      @if (menuOpen()) {
+        <div class="navbar-role-menu" role="menu">
+          <div class="navbar-account-details">
+            <span class="navbar-account-name">{{ nombreCompleto() }}</span>
+            <span class="navbar-account-email">{{ auth.usuario()?.email }}</span>
+          </div>
+          <button type="button" class="navbar-logout" role="menuitem" (click)="cerrarSesion()">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M10 5H5v14h5M14 8l4 4-4 4M8 12h10"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+            <span>Cerrar sesión</span>
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</header>

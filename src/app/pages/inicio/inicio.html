@@ -1,0 +1,205 @@
+<main class="dashboard-inicio space-y-6">
+  <section class="dashboard-bienvenida">
+    <div class="dashboard-bienvenida-contenido">
+      <p class="dashboard-eyebrow">
+        {{ auth.puedeVer('roles') ? 'Panel de administración' : 'Inicio' }}
+      </p>
+      <h1>¡Bienvenido de nuevo!</h1>
+      @if (auth.puedeVer('productos')) {
+        @if (auth.puedeVer('usuarios')) {
+          <p>Consulta de un vistazo el estado de tus productos y usuarios.</p>
+        } @else {
+          <p>Consulta de un vistazo el estado de tus productos.</p>
+        }
+      } @else {
+        <p>Tu cuenta tiene acceso únicamente a esta pantalla.</p>
+      }
+      <div class="dashboard-acciones">
+        @if (auth.puedeVer('productos')) {
+          <a routerLink="/productos" class="dashboard-boton dashboard-boton-claro">
+            <i class="fa-solid fa-box-open" aria-hidden="true"></i>
+            Ver productos
+          </a>
+        }
+        @if (auth.puedeVer('usuarios')) {
+          <a routerLink="/usuarios" class="dashboard-boton dashboard-boton-sutil">
+            <i class="fa-solid fa-users" aria-hidden="true"></i>
+            Ver usuarios
+          </a>
+        }
+      </div>
+    </div>
+    <div
+      class="mr-8 hidden h-32 w-32 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/10 text-6xl text-white shadow-lg xl:flex"
+      aria-hidden="true"
+    >
+      <i class="fa-solid fa-chart-line"></i>
+    </div>
+  </section>
+
+  @if (auth.puedeVer('productos')) {
+    <section class="dashboard-metricas" aria-label="Resumen de la administración">
+      <article class="dashboard-metrica">
+        <span class="dashboard-metrica-icono dashboard-icono-productos" aria-hidden="true">
+          <i class="fa-solid fa-boxes-stacked"></i>
+        </span>
+        <div>
+          <p>Productos registrados</p>
+          @if (productos.isLoading()) {
+            <strong class="dashboard-cargando" aria-label="Cargando">...</strong>
+          } @else if (productos.error()) {
+            <strong aria-label="No disponible">—</strong>
+          } @else {
+            <strong>{{ productos.value().length | number }}</strong>
+          }
+          <span>En el catálogo</span>
+        </div>
+      </article>
+
+      @if (auth.puedeVer('usuarios')) {
+        <article class="dashboard-metrica">
+          <span class="dashboard-metrica-icono dashboard-icono-usuarios" aria-hidden="true">
+            <i class="fa-solid fa-users"></i>
+          </span>
+          <div>
+            <p>Usuarios registrados</p>
+            @if (usuarios.isLoading()) {
+              <strong class="dashboard-cargando" aria-label="Cargando">...</strong>
+            } @else if (usuarios.error()) {
+              <strong aria-label="No disponible">—</strong>
+            } @else {
+              <strong>{{ usuarios.value().length | number }}</strong>
+            }
+            @if (usuarios.error()) {
+              <span>No se pudieron cargar</span>
+            } @else {
+              <span>Cuentas administradas</span>
+            }
+          </div>
+        </article>
+      }
+
+      <article class="dashboard-metrica">
+        <span class="dashboard-metrica-icono dashboard-icono-stock" aria-hidden="true">
+          <i class="fa-solid fa-cubes-stacked"></i>
+        </span>
+        <div>
+          <p>Unidades en stock</p>
+          @if (productos.isLoading()) {
+            <strong class="dashboard-cargando" aria-label="Cargando">...</strong>
+          } @else if (productos.error()) {
+            <strong aria-label="No disponible">—</strong>
+          } @else {
+            <strong>{{ totalUnidades() | number }}</strong>
+          }
+          <span>Disponibles en inventario</span>
+        </div>
+      </article>
+
+      <article class="dashboard-metrica">
+        <span class="dashboard-metrica-icono dashboard-icono-valor" aria-hidden="true">
+          <i class="fa-solid fa-sack-dollar"></i>
+        </span>
+        <div>
+          <p>Valor del inventario</p>
+          @if (productos.isLoading()) {
+            <strong class="dashboard-cargando" aria-label="Cargando">...</strong>
+          } @else if (productos.error()) {
+            <strong aria-label="No disponible">—</strong>
+          } @else {
+            <strong>{{ valorInventario() | currency: 'USD' : 'symbol' : '1.0-2' }}</strong>
+          }
+          <span>Precio por unidades en stock</span>
+        </div>
+      </article>
+    </section>
+
+    <section class="dashboard-grafica" aria-labelledby="grafica-titulo">
+    <header class="dashboard-grafica-cabecera">
+      <div>
+        <p class="dashboard-eyebrow dashboard-eyebrow-claro">Inventario</p>
+        <h2 id="grafica-titulo">Stock por producto</h2>
+        <p class="dashboard-grafica-descripcion">Productos con menos unidades disponibles</p>
+      </div>
+      <a routerLink="/productos" class="dashboard-enlace">
+        Ver catálogo <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+      </a>
+    </header>
+
+    @if (productos.isLoading()) {
+      <div class="dashboard-estado" role="status">
+        <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+        Cargando datos de productos...
+      </div>
+    } @else if (productos.error()) {
+      <div class="dashboard-estado dashboard-estado-error" role="alert">
+        No se pudieron cargar los productos. Comprueba la conexión con la API e inténtalo de nuevo.
+      </div>
+    } @else if (productos.value().length === 0) {
+      <div class="dashboard-estado">
+        <i class="fa-solid fa-box-open" aria-hidden="true"></i>
+        Todavía no hay productos para mostrar.
+      </div>
+    } @else {
+      <div class="dashboard-grafica-contenedor">
+        <svg
+          class="dashboard-svg"
+          viewBox="0 0 780 290"
+          role="img"
+          [attr.aria-label]="'Gráfica de stock de ' + grafica().puntos.length + ' productos'"
+        >
+          <defs>
+            <linearGradient id="relleno-stock" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#a855f7" stop-opacity=".24" />
+              <stop offset="100%" stop-color="#ec4899" stop-opacity=".02" />
+            </linearGradient>
+            <linearGradient id="linea-stock" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0%" stop-color="#7e22ce" />
+              <stop offset="100%" stop-color="#ec4899" />
+            </linearGradient>
+          </defs>
+
+          @for (tick of grafica().marcas; track tick.valor) {
+            <line
+              x1="66"
+              [attr.y1]="tick.y"
+              x2="760"
+              [attr.y2]="tick.y"
+              class="dashboard-linea-guia"
+            />
+            <text x="54" [attr.y]="tick.y + 4" text-anchor="end" class="dashboard-etiqueta-eje">
+              {{ tick.valor }}
+            </text>
+          }
+
+          <path [attr.d]="grafica().area" fill="url(#relleno-stock)" />
+          <path
+            [attr.d]="grafica().linea"
+            fill="none"
+            stroke="url(#linea-stock)"
+            class="dashboard-linea"
+          />
+
+          @for (punto of grafica().puntos; track punto.id) {
+            <circle [attr.cx]="punto.x" [attr.cy]="punto.y" r="5" class="dashboard-punto">
+              <title>{{ punto.nombre }}: {{ punto.stock }} unidades</title>
+            </circle>
+            <text
+              [attr.x]="punto.x"
+              y="258"
+              text-anchor="middle"
+              class="dashboard-etiqueta-producto"
+            >
+              {{ punto.etiqueta }}
+            </text>
+          }
+        </svg>
+      </div>
+      <p class="dashboard-nota-grafica">
+        <span class="dashboard-leyenda-punto" aria-hidden="true"></span>
+        Existencias actuales · mostrando hasta 8 productos con menor stock
+      </p>
+    }
+    </section>
+  }
+</main>

@@ -1,0 +1,121 @@
+<section class="comprobante-page" aria-labelledby="comprobante-title">
+  <header class="comprobante-toolbar">
+    <a routerLink="/mis_pedidos" class="comprobante-back">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="m15 18-6-6 6-6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        ></path>
+      </svg>
+      Volver a mis pedidos
+    </a>
+
+    @if (pedido()) {
+      <button
+        type="button"
+        class="comprobante-download"
+        [disabled]="descargando()"
+        (click)="descargarPdf()"
+      >
+        @if (descargando()) {
+          <span class="comprobante-spinner" aria-hidden="true"></span>
+          Preparando PDF...
+        } @else {
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+          Descargar PDF
+        }
+      </button>
+    }
+  </header>
+
+  @if (cargando()) {
+    <div class="comprobante-state" role="status">Cargando comprobante...</div>
+  } @else if (errorCarga()) {
+    <div class="comprobante-state comprobante-error" role="alert">
+      No se pudo cargar el comprobante. Revisa tus pedidos e inténtalo de nuevo.
+      <a routerLink="/mis_pedidos">Ir a mis pedidos</a>
+    </div>
+  } @else if (pedido(); as compra) {
+    <article class="comprobante-card">
+      <header class="comprobante-card-header">
+        <div>
+          <span class="comprobante-kicker">Tienda en línea</span>
+          <h1 id="comprobante-title">Comprobante de compra</h1>
+        </div>
+        <div class="comprobante-numero">
+          <span>N.º</span>
+          <strong>{{ numeroPedido(compra.id) }}</strong>
+        </div>
+      </header>
+
+      <div class="comprobante-metadata">
+        <div>
+          <span>Cliente</span>
+          <strong>{{ usuario()?.nombre }} {{ usuario()?.apellido }}</strong>
+          <small>{{ usuario()?.email }}</small>
+        </div>
+        <div>
+          <span>Fecha de emisión</span>
+          <strong>{{ compra.creado_en | date: 'dd/MM/yyyy HH:mm' }}</strong>
+        </div>
+        <div>
+          <span>Estado</span>
+          <strong class="comprobante-status">
+            <i aria-hidden="true"></i>{{ estados[compra.estado].etiqueta }}
+          </strong>
+        </div>
+      </div>
+
+      <div class="comprobante-table-wrap">
+        <table class="comprobante-table">
+          <thead>
+            <tr>
+              <th>Descripción</th>
+              <th class="comprobante-number-cell">Cant.</th>
+              <th class="comprobante-number-cell">P. unitario</th>
+              <th class="comprobante-number-cell">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of compra.items; track item.producto_id) {
+              <tr>
+                <td>{{ item.nombre_producto }}</td>
+                <td class="comprobante-number-cell">{{ item.cantidad }}</td>
+                <td class="comprobante-number-cell">{{ item.precio_unitario | currency: 'USD' }}</td>
+                <td class="comprobante-number-cell">{{ item.subtotal | currency: 'USD' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="comprobante-total">
+        <span>Total</span>
+        <strong>{{ compra.total | currency: 'USD' }}</strong>
+      </footer>
+
+      @if (errorDescarga()) {
+        <p class="comprobante-message comprobante-message-error" role="alert">
+          No se pudo generar el PDF. Intenta descargarlo nuevamente.
+        </p>
+      } @else if (descargaLista()) {
+        <p class="comprobante-message" role="status">El comprobante se descargó correctamente.</p>
+      }
+
+      <p class="comprobante-note">Comprobante generado por el sistema.</p>
+    </article>
+  }
+</section>

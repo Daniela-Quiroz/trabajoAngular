@@ -1,0 +1,125 @@
+<aside
+  class="sidebar sidebar-panel"
+  aria-label="Navegación principal"
+  [class.colapsado]="menu.colapsado()"
+  [class.abierto-movil]="menu.abiertoMovil()"
+>
+  <a
+    routerLink="/"
+    class="sidebar-brand"
+    aria-label="Ir al inicio"
+    (click)="menu.cerrarMovil()"
+  >
+    <span class="sidebar-logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <path
+          d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Zm0 0 8 4.5 8-4.5M12 12v9"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+        ></path>
+      </svg>
+    </span>
+    <span class="sidebar-brand-copy">
+      <strong class="texto">Mi Proyecto</strong>
+      <small class="texto">Panel de administración</small>
+    </span>
+  </a>
+
+  <div class="sidebar-divider"></div>
+  <p class="sidebar-label texto">Menú principal</p>
+
+  <nav aria-label="Secciones">
+    <ul class="sidebar-nav">
+      @for (opcion of opciones(); track opcion.ruta) {
+        <li>
+          <a
+            [routerLink]="opcion.ruta"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: opcion.ruta === '/inicio' }"
+            [title]="opcion.etiqueta"
+            [attr.aria-label]="opcion.etiqueta"
+            (click)="menu.cerrarMovil()"
+            class="sidebar-link"
+          >
+            <span class="sidebar-icon" aria-hidden="true">
+              @switch (opcion.icono) {
+                @case ('inicio') {
+                  <svg viewBox="0 0 24 24">
+                    <path
+                      d="m3 11 9-7 9 7v9h-6v-6H9v6H3v-9Z"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linejoin="round"
+                    ></path>
+                  </svg>
+                }
+                @case ('tienda') {
+                  <svg viewBox="0 0 24 24">
+                    <path
+                      d="M3 9h18l-2-5H5L3 9Zm2 0v10h14V9M9 19v-6h6v6"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linejoin="round"
+                    ></path>
+                  </svg>
+                }
+                @case ('pedidos') {
+                  <svg viewBox="0 0 24 24">
+                    <path
+                      d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    ></path>
+                  </svg>
+                }
+                @case ('productos') {
+                  <svg viewBox="0 0 24 24">
+                    <path
+                      d="m4 7.5 8-4.5 8 4.5v9L12 21l-8-4.5v-9Zm0 0 8 4.5 8-4.5M12 12v9"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linejoin="round"
+                    ></path>
+                  </svg>
+                }
+                @case ('usuarios') {
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="9" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
+                    <path
+                      d="M3.5 19c.7-3.3 2.5-5 5.5-5s4.8 1.7 5.5 5M16 7a2.5 2.5 0 0 1 0 5m.5 2.5c2.2.4 3.5 1.9 4 4.5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                    ></path>
+                  </svg>
+                }
+                @case ('roles') {
+                  <svg viewBox="0 0 24 24">
+                    <path
+                      d="m12 3 7 3v5c0 4.4-2.8 8-7 10-4.2-2-7-5.6-7-10V6l7-3Zm-2.5 9 1.7 1.7 3.5-3.8"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    ></path>
+                  </svg>
+                }
+              }
+            </span>
+            <span class="sidebar-link-label texto">{{ opcion.etiqueta }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+</aside>

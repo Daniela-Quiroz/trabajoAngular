@@ -1,0 +1,16 @@
+.fondo-oscuro {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+@media (min-width: 1280px) {
+  .fondo-oscuro {
+    display: none;
+  }
+
+  main.colapsado {
+    margin-left: 7.5rem;
+  }
+}

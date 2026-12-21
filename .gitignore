@@ -42,3 +42,13 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+#secretos
+.env
+
+#python
+.venv/
+__pycache__/
+*.pyc
+/backend/uploads/*
+!/backend/uploads/.gitkeep

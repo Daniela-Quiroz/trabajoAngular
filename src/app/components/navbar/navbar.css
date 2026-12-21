@@ -1,0 +1,324 @@
+.navbar-panel {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  min-height: 82px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem clamp(1rem, 2.5vw, 1.75rem);
+  overflow: visible;
+  isolation: isolate;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 1.25rem;
+  background: linear-gradient(110deg, #5b21b6 0%, #7c3aed 48%, #db2777 100%);
+  box-shadow:
+    0 14px 32px rgb(76 29 149 / 18%),
+    0 5px 14px rgb(219 39 119 / 12%);
+  color: #fff;
+}
+
+.navbar-panel::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(circle at 90% 0%, rgb(255 255 255 / 20%), transparent 34%);
+  content: '';
+  pointer-events: none;
+}
+
+.navbar-leading,
+.navbar-actions {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.navbar-heading {
+  min-width: 0;
+}
+
+.navbar-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0 0 0.18rem;
+  padding: 0;
+  color: rgb(255 255 255 / 72%);
+  font-size: 0.72rem;
+  list-style: none;
+}
+
+.navbar-breadcrumb li + li::before {
+  margin-right: 0.55rem;
+  color: rgb(255 255 255 / 55%);
+  content: '/';
+}
+
+.navbar-breadcrumb li[aria-current='page'] {
+  color: rgb(255 255 255 / 96%);
+}
+
+.navbar-heading h1 {
+  overflow: hidden;
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.navbar-icon-button,
+.navbar-theme-toggle {
+  display: inline-flex;
+  width: 2.65rem;
+  height: 2.65rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 0.9rem;
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
+  cursor: pointer;
+  transition:
+    transform 160ms ease,
+    background-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.navbar-icon-button svg,
+.navbar-theme-toggle svg,
+.navbar-chevron,
+.navbar-logout svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: 0 0 auto;
+}
+
+.navbar-icon-button:hover,
+.navbar-theme-toggle:hover {
+  transform: translateY(-1px);
+  background: rgb(255 255 255 / 22%);
+  box-shadow: 0 6px 16px rgb(45 15 80 / 14%);
+}
+
+.navbar-account {
+  position: relative;
+}
+
+.navbar-role {
+  display: flex;
+  min-height: 2.8rem;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.3rem 0.65rem 0.3rem 0.35rem;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 0.95rem;
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 160ms ease;
+}
+
+.navbar-role:hover,
+.navbar-role[aria-expanded='true'] {
+  background: rgb(255 255 255 / 20%);
+}
+
+.navbar-avatar {
+  display: grid;
+  width: 2.1rem;
+  height: 2.1rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 55%);
+  border-radius: 0.7rem;
+  background: linear-gradient(145deg, rgb(255 255 255 / 32%), rgb(255 255 255 / 12%));
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.navbar-role-copy {
+  display: grid;
+  gap: 0.08rem;
+}
+
+.navbar-user-name {
+  max-width: 11rem;
+  overflow: hidden;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.navbar-user-role {
+  color: rgb(255 255 255 / 74%);
+  font-size: 0.68rem;
+}
+
+.navbar-chevron {
+  width: 1rem;
+  height: 1rem;
+  color: rgb(255 255 255 / 82%);
+  transition: transform 160ms ease;
+}
+
+.navbar-role[aria-expanded='true'] .navbar-chevron {
+  transform: rotate(180deg);
+}
+
+.navbar-role-menu {
+  position: absolute;
+  top: calc(100% + 0.65rem);
+  right: 0;
+  z-index: 40;
+  width: min(17rem, calc(100vw - 2rem));
+  padding: 0.55rem;
+  border: 1px solid #f1e4fa;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 16px 36px rgb(49 18 75 / 22%);
+  color: #475569;
+}
+
+.navbar-account-details {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.65rem 0.7rem 0.8rem;
+  border-bottom: 1px solid #f1ebf5;
+}
+
+.navbar-account-name {
+  overflow: hidden;
+  color: #3b2450;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.navbar-account-email {
+  overflow: hidden;
+  color: #897a92;
+  font-size: 0.74rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.navbar-logout {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.4rem;
+  padding: 0.7rem;
+  border: 0;
+  border-radius: 0.7rem;
+  background: transparent;
+  color: #7e22ce;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: left;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.navbar-logout:hover {
+  background: linear-gradient(100deg, #faf5ff, #fff1f6);
+  color: #be185d;
+}
+
+.navbar-icon-button:focus-visible,
+.navbar-theme-toggle:focus-visible,
+.navbar-role:focus-visible,
+.navbar-logout:focus-visible {
+  outline: 2px solid #f9a8d4;
+  outline-offset: 3px;
+}
+
+html.tema-oscuro .navbar-role-menu {
+  border-color: #51425f;
+  background: #251f30;
+}
+
+html.tema-oscuro .navbar-account-details {
+  border-color: #40354c;
+}
+
+html.tema-oscuro .navbar-account-name {
+  color: #f1eafa;
+}
+
+html.tema-oscuro .navbar-account-email {
+  color: #c0b5cd;
+}
+
+html.tema-oscuro .navbar-logout {
+  color: #e9d5ff;
+}
+
+html.tema-oscuro .navbar-logout:hover {
+  background: #3a2b4a;
+  color: #fbcfe8;
+}
+
+@media (max-width: 600px) {
+  .navbar-panel {
+    min-height: 72px;
+    gap: 0.6rem;
+    padding: 0.65rem 0.75rem;
+  }
+
+  .navbar-leading,
+  .navbar-actions {
+    gap: 0.5rem;
+  }
+
+  .navbar-icon-button,
+  .navbar-theme-toggle {
+    width: 2.45rem;
+    height: 2.45rem;
+    border-radius: 0.8rem;
+  }
+
+  .navbar-role {
+    min-height: 2.45rem;
+    padding-right: 0.45rem;
+  }
+
+  .navbar-avatar {
+    width: 1.9rem;
+    height: 1.9rem;
+  }
+
+  .navbar-user-name {
+    max-width: 6rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .navbar-breadcrumb {
+    display: none;
+  }
+
+  .navbar-heading h1 {
+    font-size: 0.95rem;
+  }
+
+  .navbar-user-name {
+    max-width: 4.5rem;
+  }
+}

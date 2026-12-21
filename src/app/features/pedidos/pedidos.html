@@ -1,0 +1,268 @@
+<section class="pedidos-page" aria-labelledby="pedidos-titulo">
+  <div class="pedidos-card">
+    <header class="pedidos-header">
+      <div class="pedidos-heading">
+        <span class="pedidos-kicker">Tu actividad</span>
+        <h2 id="pedidos-titulo">Mis pedidos</h2>
+        <p>Consulta tus compras y revisa lo que tienes pendiente.</p>
+      </div>
+      <div class="pedidos-header-actions">
+        <span class="pedidos-count">
+          {{ pedidos.value().length }} {{ pedidos.value().length === 1 ? 'pedido' : 'pedidos' }}
+        </span>
+        <a routerLink="/tienda" class="btn-ir-tienda">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M4 10l1-5h14l1 5M4 10h16v10H4V10zM9 20v-5h6v5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+          <span>Ir a la tienda</span>
+        </a>
+      </div>
+    </header>
+
+    @if (!carrito.vacio()) {
+      <section class="pedido-carrito" aria-labelledby="pedido-carrito-titulo">
+        <div class="pedido-carrito-heading">
+          <span class="pedido-carrito-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 1.9-1.5L21 8H6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+              <circle cx="10" cy="20" r="1" fill="currentColor"></circle>
+              <circle cx="18" cy="20" r="1" fill="currentColor"></circle>
+            </svg>
+          </span>
+          <div>
+            <span class="pedido-carrito-kicker">Pendiente de confirmar</span>
+            <h3 id="pedido-carrito-titulo">Lo que tienes en tu carrito</h3>
+          </div>
+          <span class="pedido-carrito-badge">{{ carrito.cantidadTotal() }} artículos</span>
+        </div>
+
+        <p class="pedido-carrito-description">
+          Estos artículos aún no son un pedido. Confirma la compra para agregarlos a tu historial.
+        </p>
+
+        <div class="pedido-cart-items">
+          @for (item of carrito.items(); track item.producto.id) {
+            <article class="pedido-cart-item">
+              <span class="pedido-cart-product-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="m4 8 8-4 8 4v9l-8 4-8-4V8Zm0 0 8 4 8-4M12 12v9"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linejoin="round"
+                  ></path>
+                </svg>
+              </span>
+              <div class="pedido-cart-product-copy">
+                <strong [title]="item.producto.nombre">{{ item.producto.nombre }}</strong>
+                <span>{{ item.cantidad }} × {{ item.producto.precio | currency: 'USD' }}</span>
+              </div>
+              <strong class="pedido-cart-subtotal">
+                {{ subtotalCarrito(item) | currency: 'USD' }}
+              </strong>
+            </article>
+          }
+        </div>
+
+        <footer class="pedido-carrito-footer">
+          <div class="pedido-carrito-total">
+            <span>Subtotal del carrito</span>
+            <strong>{{ carrito.total() | currency: 'USD' }}</strong>
+          </div>
+          <a routerLink="/carrito" class="pedido-carrito-link">
+            Revisar y confirmar
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </a>
+        </footer>
+      </section>
+    }
+
+    @if (!pedidos.isLoading() && !pedidos.error() && pedidos.value().length > 0) {
+      <section class="pedidos-metrics" aria-label="Resumen de pedidos confirmados">
+        <article class="pedido-metric">
+          <span class="pedido-metric-icon pedido-metric-blue" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M7 3h10a1 1 0 011 1v17l-3-2-3 2-3-2-3 2V4a1 1 0 011-1zM9 8h6M9 12h6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+          </span>
+          <div>
+            <span>Total gastado</span>
+            <strong>{{ totalGastado() | currency: 'USD' }}</strong>
+          </div>
+        </article>
+
+        <article class="pedido-metric">
+          <span class="pedido-metric-icon pedido-metric-violet" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="m4 7.5 8-4.5 8 4.5v9L12 21l-8-4.5v-9Zm0 0 8 4.5 8-4.5M12 12v9" fill="none" stroke="currentColor" stroke-width="1.8"></path>
+            </svg>
+          </span>
+          <div>
+            <span>En proceso</span>
+            <strong>{{ pedidosActivos() }}</strong>
+          </div>
+        </article>
+
+        <article class="pedido-metric">
+          <span class="pedido-metric-icon pedido-metric-green" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
+              <path d="m8.5 12 2.2 2.2 4.8-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </span>
+          <div>
+            <span>Entregados</span>
+            <strong>{{ pedidosEntregados() }}</strong>
+          </div>
+        </article>
+      </section>
+    }
+
+    <section class="pedidos-history" aria-labelledby="pedidos-history-titulo">
+      <div class="pedidos-history-heading">
+        <div>
+          <h3 id="pedidos-history-titulo">Compras confirmadas</h3>
+          <p>Tu historial de pedidos realizados.</p>
+        </div>
+        @if (pedidos.value().length > 0) {
+          <span>{{ pedidos.value().length }} en total</span>
+        }
+      </div>
+
+      @if (pedidos.isLoading()) {
+        <div class="pedidos-state" role="status">
+          <span class="pedidos-spinner"></span>
+          Cargando pedidos...
+        </div>
+      } @else if (pedidos.error()) {
+        <div class="pedidos-state pedidos-state-error" role="alert">
+          <p>No se pudieron cargar tus pedidos.</p>
+          <button type="button" (click)="pedidos.reload()">Reintentar</button>
+        </div>
+      } @else if (pedidos.value().length === 0) {
+        <div class="pedidos-empty">
+          <span class="pedidos-empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M7 3h10a1 1 0 011 1v17l-3-2-3 2-3-2-3 2V4a1 1 0 011-1zM9 8h6M9 12h6M9 16h3"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+          </span>
+          <h4>{{ carrito.vacio() ? 'Aún no tienes pedidos' : 'Aún no confirmas tu compra' }}</h4>
+          <p>
+            {{
+              carrito.vacio()
+                ? 'Cuando completes una compra, aparecerá aquí.'
+                : 'Tu carrito aparece arriba. Confirma la compra para crear tu primer pedido.'
+            }}
+          </p>
+          <a [routerLink]="carrito.vacio() ? '/tienda' : '/carrito'">
+            {{ carrito.vacio() ? 'Explorar tienda' : 'Ir al carrito' }}
+          </a>
+        </div>
+      } @else {
+        <div class="pedidos-list">
+          @for (p of pedidos.value(); track p.id) {
+            <article class="pedido-row" [class.pedido-open]="abierto() === p.id">
+              <button
+                type="button"
+                class="pedido-summary"
+                (click)="alternar(p.id)"
+                [attr.aria-expanded]="abierto() === p.id"
+              >
+                <span class="pedido-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path
+                      d="M7 3h10a1 1 0 011 1v17l-3-2-3 2-3-2-3 2V4a1 1 0 011-1zM9 8h6M9 12h6"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    ></path>
+                  </svg>
+                </span>
+
+                <span class="pedido-identity">
+                  <strong>Pedido #{{ p.id }}</strong>
+                  <span>{{ p.creado_en | date: 'dd/MM/yyyy HH:mm' }} · {{ unidades(p) }} unidad(es)</span>
+                </span>
+
+                <span class="pedido-status pedido-status-{{ p.estado }}">
+                  <i></i>{{ estados[p.estado].etiqueta }}
+                </span>
+
+                <strong class="pedido-total">{{ p.total | currency: 'USD' }}</strong>
+
+                <svg class="pedido-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </button>
+
+              @if (abierto() === p.id) {
+                <div class="pedido-detail">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Producto</th>
+                        <th class="pedido-cell-number">Cantidad</th>
+                        <th class="pedido-price">Precio</th>
+                        <th class="pedido-cell-number">Subtotal</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (item of p.items; track item.producto_id) {
+                        <tr>
+                          <td>{{ item.nombre_producto }}</td>
+                          <td class="pedido-cell-number">{{ item.cantidad }}</td>
+                          <td class="pedido-price pedido-muted">{{ item.precio_unitario | currency: 'USD' }}</td>
+                          <td class="pedido-cell-number pedido-subtotal">{{ item.subtotal | currency: 'USD' }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                    <tfoot>
+                      <tr>
+                        <td colspan="2">Total</td>
+                        <td class="pedido-price"></td>
+                        <td class="pedido-cell-number">{{ p.total | currency: 'USD' }}</td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              }
+            </article>
+          }
+        </div>
+      }
+    </section>
+  </div>
+</section>

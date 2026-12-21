@@ -1,0 +1,280 @@
+<section class="tienda-page" aria-labelledby="tienda-titulo">
+  <header class="tienda-hero">
+    <div class="tienda-hero-copy">
+      <span class="tienda-hero-eyebrow">
+        <span aria-hidden="true"></span>
+        Tu próxima buena compra
+      </span>
+      <h2>Encuentra algo<br /><strong>que te inspire.</strong></h2>
+      <p>Explora novedades, elige tus favoritos y arma una compra a tu manera.</p>
+    </div>
+
+    <div class="tienda-hero-art" aria-hidden="true">
+      <span class="tienda-hero-orbit tienda-hero-orbit-one"></span>
+      <span class="tienda-hero-orbit tienda-hero-orbit-two"></span>
+      <div class="tienda-hero-box">
+        <svg viewBox="0 0 64 64">
+          <path
+            d="m8 20 24-13 24 13v25L32 58 8 45V20Zm0 0 24 13 24-13M32 33v25"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linejoin="round"
+          ></path>
+          <path d="M24 15l24 13" fill="none" stroke="currentColor" stroke-width="2"></path>
+        </svg>
+      </div>
+      <div class="tienda-hero-sticker">
+        <span>Categorías para descubrir</span>
+        <strong>{{ categorias().length }}</strong>
+      </div>
+      <span class="tienda-hero-spark tienda-hero-spark-one"></span>
+      <span class="tienda-hero-spark tienda-hero-spark-two"></span>
+    </div>
+  </header>
+
+  <div class="tienda-panel">
+    <header class="tienda-header" id="catalogo">
+      <div class="tienda-heading">
+        <span class="tienda-kicker">Explora el catálogo</span>
+        <h2 id="tienda-titulo">Tienda</h2>
+        <p>{{ disponibles() }} producto(s) disponible(s)</p>
+      </div>
+
+      <div class="tienda-actions">
+        <label class="tienda-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
+            <path d="m16 16 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+          </svg>
+          <input
+            type="search"
+            placeholder="Buscar productos..."
+            aria-label="Buscar productos"
+            [value]="busqueda()"
+            (input)="actualizarBusqueda($event)"
+          />
+        </label>
+
+        <a
+          routerLink="/carrito"
+          class="tienda-cart-button"
+          [attr.aria-label]="'Abrir carrito, ' + carrito.cantidadTotal() + ' producto(s)'"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 1.9-1.5L21 8H6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+            <circle cx="10" cy="20" r="1" fill="currentColor"></circle>
+            <circle cx="18" cy="20" r="1" fill="currentColor"></circle>
+          </svg>
+          <span>Carrito</span>
+          <span class="tienda-cart-count">{{ carrito.cantidadTotal() }}</span>
+        </a>
+      </div>
+    </header>
+
+    @if (categorias().length) {
+      <nav class="tienda-categories" aria-label="Filtrar por categoría">
+        <button
+          type="button"
+          class="category-chip category-chip-all"
+          [class.category-chip-active]="categoria() === null"
+          [attr.aria-pressed]="categoria() === null"
+          (click)="mostrarTodas()"
+        >
+          Todas
+        </button>
+        @for (item of categorias(); track item) {
+          <button
+            type="button"
+            [class]="'category-chip ' + claseCategoria(item)"
+            [class.category-chip-active]="categoria() === item"
+            [attr.aria-pressed]="categoria() === item"
+            (click)="alternarCategoria(item)"
+          >
+            {{ item }}
+          </button>
+        }
+      </nav>
+    }
+
+    @if (productos.isLoading()) {
+      <div class="tienda-state" role="status">
+        <span class="tienda-spinner"></span>
+        Cargando productos...
+      </div>
+    } @else if (productos.error()) {
+      <div class="tienda-state tienda-state-error" role="alert">
+        <p>No se pudo cargar el catálogo.</p>
+        <button type="button" (click)="productos.reload()">Intentar de nuevo</button>
+      </div>
+    } @else if (!filtrados().length) {
+      <div class="tienda-state tienda-empty">
+        <span class="tienda-empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M4 5h16M6 5l1 15h10l1-15M9 9v7M15 9v7"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+        </span>
+        <h3>No encontramos productos</h3>
+        <p>Prueba con otra búsqueda o categoría.</p>
+        <button type="button" (click)="limpiarFiltros()">Limpiar filtros</button>
+      </div>
+    } @else {
+      <section class="tienda-collection" aria-label="Colección de productos">
+        <header class="tienda-collection-heading">
+          <span>Nuestra colección</span>
+          <h2>Productos para descubrir</h2>
+          <p>Desliza para explorar y agrega tus favoritos al carrito.</p>
+        </header>
+
+        <div class="tienda-carousel-shell">
+          <button
+            type="button"
+            class="tienda-carousel-arrow tienda-carousel-previous"
+            aria-label="Ver productos anteriores"
+            (click)="desplazarCarrusel(-1)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </button>
+
+          <div
+            #productCarousel
+            class="tienda-product-grid"
+            role="region"
+            aria-label="Productos de la tienda"
+            (scroll)="actualizarIndiceCarrusel($event)"
+          >
+            @for (producto of filtrados(); track producto.id; let indice = $index) {
+              <article
+                class="tienda-product-card"
+                [class.product-card-featured]="indice === indiceCarrusel()"
+              >
+            <div
+              [class]="'product-art ' + claseCategoria(producto.categoria)"
+              [attr.aria-label]="'Imagen ilustrativa de ' + producto.nombre"
+            >
+              @if (resolverImagen(producto.imagen_url); as imagen) {
+                <img
+                  class="product-photo"
+                  [src]="imagen"
+                  [alt]="producto.nombre"
+                  loading="lazy"
+                />
+              } @else {
+                <span class="product-art-orbit product-art-orbit-one" aria-hidden="true"></span>
+                <span class="product-art-orbit product-art-orbit-two" aria-hidden="true"></span>
+                <span class="product-art-object" aria-hidden="true">
+                  <svg viewBox="0 0 48 48">
+                    <path
+                      d="m8 16 16-9 16 9v17l-16 9-16-9V16Zm0 0 16 9 16-9M24 25v17"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linejoin="round"
+                    ></path>
+                    <path d="m17 12 16 9" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+                  </svg>
+                </span>
+                <span class="product-art-spark product-art-spark-one" aria-hidden="true"></span>
+                <span class="product-art-spark product-art-spark-two" aria-hidden="true"></span>
+              }
+              <span [class]="'product-category ' + claseCategoria(producto.categoria)">
+                {{ producto.categoria }}
+              </span>
+              <span
+                class="product-stock product-stock-overlay"
+                [class.product-stock-empty]="producto.stock <= 0"
+                [class.product-stock-low]="producto.stock > 0 && producto.stock <= 5"
+              >
+                {{ producto.stock <= 0 ? 'Agotado' : producto.stock <= 5 ? 'Pocas unidades' : 'Disponible' }}
+              </span>
+            </div>
+
+            <div class="product-card-body">
+              <div class="product-card-copy">
+                <h3 [title]="producto.nombre">{{ producto.nombre }}</h3>
+                <p>{{ producto.descripcion || 'Sin descripción disponible.' }}</p>
+              </div>
+
+              @if (carrito.cantidadDe(producto.id)) {
+                <span class="product-in-cart">
+                  {{ carrito.cantidadDe(producto.id) }} en tu carrito
+                </span>
+              }
+
+              <div class="product-card-footer">
+                <strong>{{ producto.precio | currency: 'USD' }}</strong>
+                <button
+                  type="button"
+                  class="product-add-button"
+                  [disabled]="producto.stock <= 0"
+                  (click)="agregar(producto)"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 1.9-1.5L21 8H6"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    ></path>
+                    <circle cx="10" cy="20" r="1" fill="currentColor"></circle>
+                    <circle cx="18" cy="20" r="1" fill="currentColor"></circle>
+                  </svg>
+                  {{ carrito.cantidadDe(producto.id) ? 'Agregar otro' : 'Agregar' }}
+                </button>
+              </div>
+            </div>
+              </article>
+            }
+          </div>
+
+          <button
+            type="button"
+            class="tienda-carousel-arrow tienda-carousel-next"
+            aria-label="Ver productos siguientes"
+            (click)="desplazarCarrusel(1)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </button>
+        </div>
+
+        @if (filtrados().length > 1) {
+          <nav class="tienda-carousel-dots" aria-label="Navegar por los productos">
+            @for (producto of filtrados(); track producto.id; let indice = $index) {
+              <button
+                type="button"
+                [class.tienda-carousel-dot-active]="indiceCarrusel() === indice"
+                [attr.aria-label]="'Ver producto ' + (indice + 1) + ': ' + producto.nombre"
+                [attr.aria-current]="indiceCarrusel() === indice ? 'true' : null"
+                (click)="irAProducto(indice)"
+              ></button>
+            }
+          </nav>
+        }
+      </section>
+    }
+  </div>
+</section>
+
+@if (aviso(); as mensaje) {
+  <div class="tienda-toast" role="status">{{ mensaje }}</div>
+}
